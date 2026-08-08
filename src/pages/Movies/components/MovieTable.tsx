@@ -15,6 +15,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
+import { useTranslation } from 'react-i18next';
 import type { MovieResponse } from '../../../shared/types/movie';
 
 const PAGE_SIZE_OPTIONS = [5, 10];
@@ -40,15 +41,17 @@ export function MovieTable({
   onSizeChange,
   onAction,
 }: Readonly<MovieTableProps>) {
+  const { t } = useTranslation();
+
   return (
     <TableContainer component={Paper}>
       <Table aria-label="movies table">
         <TableHead>
           <TableRow>
-            <TableCell>Title</TableCell>
-            <TableCell>Genre</TableCell>
-            <TableCell>Actors</TableCell>
-            <TableCell align="left">Actions</TableCell>
+            <TableCell>{t('movies.table.title')}</TableCell>
+            <TableCell>{t('movies.table.genre')}</TableCell>
+            <TableCell>{t('movies.table.actors')}</TableCell>
+            <TableCell align="left">{t('movies.table.actions')}</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -65,7 +68,7 @@ export function MovieTable({
               </TableCell>
               <TableCell align="left">
                 <Stack direction="row" spacing={0.5}>
-                  <Tooltip title="Edit film">
+                  <Tooltip title={t('movies.actions.edit')}>
                     <IconButton
                       size="small"
                       aria-label="edit film"
@@ -74,7 +77,7 @@ export function MovieTable({
                       <EditIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Add an actor">
+                  <Tooltip title={t('movies.actions.addActor')}>
                     <IconButton
                       size="small"
                       aria-label="add an actor"
@@ -83,7 +86,7 @@ export function MovieTable({
                       <PersonAddIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Remove an actor">
+                  <Tooltip title={t('movies.actions.removeActor')}>
                     <IconButton
                       size="small"
                       aria-label="remove an actor"
@@ -92,7 +95,7 @@ export function MovieTable({
                       <PersonRemoveIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Delete film">
+                  <Tooltip title={t('movies.actions.delete')}>
                     <IconButton
                       size="small"
                       aria-label="delete film"
@@ -108,7 +111,7 @@ export function MovieTable({
           {items.length === 0 && (
             <TableRow>
               <TableCell colSpan={4} align="center">
-                No movies found.
+                {t('movies.table.noMovies')}
               </TableCell>
             </TableRow>
           )}

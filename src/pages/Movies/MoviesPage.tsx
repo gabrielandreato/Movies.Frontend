@@ -11,6 +11,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchMovies } from '../../store/movies/moviesSlice';
 import { MovieGenre } from '../../shared/types/movie';
@@ -20,16 +21,10 @@ import { MovieTable } from './components/MovieTable';
 import { CreateMovieModal } from './components/CreateMovieModal';
 import { PageHeader } from '../../components/PageHeader';
 
-const ACTION_LABELS: Record<MovieAction, string> = {
-  delete: 'Delete film',
-  edit: 'Edit film',
-  'add-actor': 'Add an actor',
-  'remove-actor': 'Remove an actor',
-};
-
 const GENRE_OPTIONS = Object.values(MovieGenre);
 
 export function MoviesPage() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { items, status, error, totalCount, page, size, createStatus } = useAppSelector(
     (state) => state.movies,
@@ -51,11 +46,18 @@ export function MoviesPage() {
 
   useEffect(() => {
     if (createStatus === 'succeeded') {
-      setToast({ open: true, message: 'Movie created successfully.', severity: 'success' });
+      setToast({ open: true, message: t('movies.toast.created'), severity: 'success' });
     }
-  }, [createStatus]);
+  }, [createStatus, t]);
 
   const closeToast = () => setToast((prev) => ({ ...prev, open: false }));
+
+  const ACTION_LABELS: Record<MovieAction, string> = {
+    delete: t('movies.actions.delete'),
+    edit: t('movies.actions.edit'),
+    'add-actor': t('movies.actions.addActor'),
+    'remove-actor': t('movies.actions.removeActor'),
+  };
 
   const handleTableAction: (action: MovieAction, movie: { title: string }) => void = (
     action,
@@ -63,7 +65,10 @@ export function MoviesPage() {
   ) => {
     setToast({
       open: true,
-      message: `${ACTION_LABELS[action]}: "${movie.title}" (not implemented).`,
+      message: t('movies.actions.notImplemented', {
+        action: ACTION_LABELS[action],
+        title: movie.title,
+      }),
       severity: 'warning',
     });
   };
@@ -98,7 +103,7 @@ export function MoviesPage() {
   return (
     <Stack spacing={2}>
       <PageHeader
-        title="Movies"
+        title={t('movies.title')}
         actions={
           <>
             <IconButton
@@ -112,7 +117,7 @@ export function MoviesPage() {
               startIcon={<AddIcon />}
               onClick={() => setIsCreateOpen(true)}
             >
-              Create
+              {t('movies.create')}
             </Button>
           </>
         }
@@ -125,7 +130,7 @@ export function MoviesPage() {
           sx={{ alignItems: { sm: 'center' }}}
         >
           <TextField
-            label="Title"
+            label={t('movies.filters.title')}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             size="small"
@@ -135,12 +140,12 @@ export function MoviesPage() {
             options={GENRE_OPTIONS}
             value={genre}
             onChange={(_event, value) => setGenre(value)}
-            renderInput={(params) => <TextField {...params} label="Genre" />}
+            renderInput={(params) => <TextField {...params} label={t('movies.filters.genre')} />}
             size="small"
             sx={{ minWidth: 200 }}
           />
           <TextField
-            label="Actor name"
+            label={t('movies.filters.actorName')}
             value={actorName}
             onChange={(event) => setActorName(event.target.value)}
             size="small"
@@ -148,10 +153,10 @@ export function MoviesPage() {
           />
           <Stack direction="row" spacing={1}>
             <Button type="submit" variant="contained">
-              Filter
+              {t('movies.filters.filter')}
             </Button>
             <Button type="button" onClick={handleClear}>
-              Clear
+              {t('movies.filters.clear')}
             </Button>
           </Stack>
         </Stack>

@@ -1,16 +1,20 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import LocalMoviesOutlinedIcon from '@mui/icons-material/LocalMoviesOutlined';
 import TheaterComedyOutlinedIcon from '@mui/icons-material/TheaterComedyOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { logout } from '../store/auth/authSlice';
 
@@ -20,15 +24,17 @@ interface AppLayoutProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS = [
-  { label: 'Movies', to: '/movies', icon: <LocalMoviesOutlinedIcon /> },
-  { label: 'Actors', to: '/actors', icon: <TheaterComedyOutlinedIcon /> },
-];
-
 export function AppLayout({ children }: Readonly<AppLayoutProps>) {
   const dispatch = useAppDispatch();
   const token = useAppSelector((state) => state.auth.token);
   const location = useLocation();
+  const { t, i18n } = useTranslation();
+  const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false);
+
+  const NAV_ITEMS = [
+    { label: t('nav.movies'), to: '/movies', icon: <LocalMoviesOutlinedIcon /> },
+    { label: t('nav.actors'), to: '/actors', icon: <TheaterComedyOutlinedIcon /> },
+  ];
 
   if (!token) {
     return (
@@ -62,7 +68,7 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 2.5 }}>
           <AutoAwesomeOutlinedIcon color="primary" />
           <Typography variant="h6" component="div" sx={{ fontWeight: 700 }}>
-            ClearMechanics
+            {t('app.name')}
           </Typography>
         </Box>
         <Divider />
@@ -72,7 +78,7 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
             color="text.secondary"
             sx={{ px: 2, textTransform: 'uppercase', fontWeight: 600 }}
           >
-            Main items
+            {t('nav.mainItems')}
           </Typography>
           <List sx={{ px: 1 }}>
             {NAV_ITEMS.map((item) => (
@@ -97,11 +103,56 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
         </Box>
         <Divider />
         <List sx={{ px: 1, py: 1 }}>
+          <Box
+            sx={{ position: 'relative' }}
+            onMouseEnter={() => setIsLanguageMenuOpen(true)}
+            onMouseLeave={() => setIsLanguageMenuOpen(false)}
+            onFocus={() => setIsLanguageMenuOpen(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setIsLanguageMenuOpen(false);
+              }
+            }}
+          >
+            <ListItemButton sx={{ borderRadius: 1, mb: 0.5 }}>
+              <ListItemIcon sx={{ minWidth: 36 }}>
+                <LanguageOutlinedIcon />
+              </ListItemIcon>
+              <ListItemText primary={t('nav.language')} />
+            </ListItemButton>
+            {isLanguageMenuOpen && (
+              <Paper
+                elevation={3}
+                sx={{
+                  position: 'absolute',
+                  left: '100%',
+                  bottom: 0,
+                  minWidth: 160,
+                  zIndex: 10,
+                }}
+              >
+                <List sx={{ py: 0.5 }}>
+                  <ListItemButton
+                    selected={i18n.language === 'en'}
+                    onClick={() => i18n.changeLanguage('en')}
+                  >
+                    <ListItemText primary={t('nav.english')} />
+                  </ListItemButton>
+                  <ListItemButton
+                    selected={i18n.language === 'es'}
+                    onClick={() => i18n.changeLanguage('es')}
+                  >
+                    <ListItemText primary={t('nav.spanish')} />
+                  </ListItemButton>
+                </List>
+              </Paper>
+            )}
+          </Box>
           <ListItemButton sx={{ borderRadius: 1 }} onClick={() => dispatch(logout())}>
             <ListItemIcon sx={{ minWidth: 36 }}>
               <LogoutOutlinedIcon />
             </ListItemIcon>
-            <ListItemText primary="Sign out" />
+            <ListItemText primary={t('nav.signOut')} />
           </ListItemButton>
         </List>
       </Box>

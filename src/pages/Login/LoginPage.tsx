@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -9,10 +10,12 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { login } from '../../store/auth/authSlice';
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,17 +40,17 @@ export function LoginPage() {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <AutoAwesomeOutlinedIcon color="primary" />
             <Typography variant="h6" component="div" sx={{ fontWeight: 700 }}>
-              ClearMechanics
+              {t('app.name')}
             </Typography>
           </Box>
 
-          
-          <Alert severity="success">It was a fake login page, only for exercise porpouses.</Alert>
+
+          <Alert severity="success">{t('login.notice')}</Alert>
 
           {status === 'failed' && <Alert severity="error">{error}</Alert>}
 
           <TextField
-            label="Email"
+            label={t('login.email')}
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -57,7 +60,7 @@ export function LoginPage() {
           />
 
           <TextField
-            label="Password"
+            label={t('login.password')}
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -67,7 +70,7 @@ export function LoginPage() {
           />
 
           <Button type="submit" variant="contained" disabled={status === 'loading'} fullWidth>
-            {status === 'loading' ? <CircularProgress size={24} /> : 'Sign in'}
+            {status === 'loading' ? <CircularProgress size={24} /> : t('login.signIn')}
           </Button>
         </Stack>
       </Paper>

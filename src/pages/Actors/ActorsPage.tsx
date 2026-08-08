@@ -1,12 +1,16 @@
-import Alert from '@mui/material/Alert';
-import Stack from '@mui/material/Stack';
-import { PageHeader } from '../../components/PageHeader';
+import { Alert, } from '@mui/material';
+import Typography from '@mui/material/Typography';
+import { useTranslation } from 'react-i18next';
 
 export function ActorsPage() {
+  const { t } = useTranslation();
+
   return (
-    <Stack spacing={2}>
-      <PageHeader title="Actors" />
-      <Alert severity="success">It was a mocked page, only for exercise porpouses.</Alert>
-    </Stack>
+    <>
+      <Typography variant="h4" component="h1" align="left">
+        {t('nav.actors')}
+      </Typography>
+      <Alert severity="success">{t('actors.notice')}</Alert>
+    </>
   );
 }

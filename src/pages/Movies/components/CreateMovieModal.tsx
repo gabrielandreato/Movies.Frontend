@@ -13,6 +13,7 @@ import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import CloseIcon from '@mui/icons-material/Close';
+import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { createMovie, fetchMovies, resetCreateStatus } from '../../../store/movies/moviesSlice';
 import { MovieGenre } from '../../../shared/types/movie';
@@ -26,6 +27,7 @@ interface CreateMovieModalProps {
 }
 
 export function CreateMovieModal({ open, onClose }: Readonly<CreateMovieModalProps>) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { createStatus, createError, page, size } = useAppSelector((state) => state.movies);
 
@@ -60,7 +62,7 @@ export function CreateMovieModal({ open, onClose }: Readonly<CreateMovieModalPro
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <Box component="form" onSubmit={handleSubmit}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          New movie
+          {t('movies.modal.newMovie')}
           <IconButton onClick={onClose} size="small" aria-label="close">
             <CloseIcon fontSize="small" />
           </IconButton>
@@ -69,7 +71,7 @@ export function CreateMovieModal({ open, onClose }: Readonly<CreateMovieModalPro
           <Stack spacing={2} sx={{ pt: 1 }}>
             {createStatus === 'failed' && <Alert severity="error">{createError}</Alert>}
             <TextField
-              label="Title"
+              label={t('movies.modal.title')}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               required
@@ -80,17 +82,19 @@ export function CreateMovieModal({ open, onClose }: Readonly<CreateMovieModalPro
               options={GENRE_OPTIONS}
               value={genre}
               onChange={(_event, value) => setGenre(value)}
-              renderInput={(params) => <TextField {...params} label="Genre" required />}
+              renderInput={(params) => (
+                <TextField {...params} label={t('movies.modal.genre')} required />
+              )}
               fullWidth
             />
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
           <Button onClick={onClose} type="button">
-            Cancel
+            {t('movies.modal.cancel')}
           </Button>
           <Button type="submit" variant="contained" disabled={isSubmitting || !genre || !title}>
-            {isSubmitting ? <CircularProgress size={20} /> : 'Create'}
+            {isSubmitting ? <CircularProgress size={20} /> : t('movies.modal.create')}
           </Button>
         </DialogActions>
       </Box>

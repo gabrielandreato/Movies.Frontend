@@ -7,6 +7,7 @@ import CssBaseline from '@mui/material/CssBaseline'
 import { store } from './app/store'
 import { theme } from './shared/theme'
 import './index.css'
+import './i18n'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

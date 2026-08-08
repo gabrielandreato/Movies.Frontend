@@ -1,0 +1,58 @@
+{
+  "app": {
+    "name": "ClearMechanics"
+  },
+  "nav": {
+    "mainItems": "Elementos principales",
+    "movies": "Películas",
+    "actors": "Actores",
+    "signOut": "Cerrar sesión",
+    "language": "Idioma",
+    "english": "Inglés",
+    "spanish": "Español"
+  },
+  "login": {
+    "notice": "Era una página de inicio de sesión falsa, solo para fines de ejercicio.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "signIn": "Iniciar sesión"
+  },
+  "actors": {
+    "notice": "Era una página simulada, solo para fines de ejercicio."
+  },
+  "movies": {
+    "title": "Películas",
+    "create": "Crear",
+    "filters": {
+      "title": "Título",
+      "genre": "Género",
+      "actorName": "Nombre del actor",
+      "filter": "Filtrar",
+      "clear": "Limpiar"
+    },
+    "toast": {
+      "created": "Película creada con éxito."
+    },
+    "actions": {
+      "delete": "Eliminar película",
+      "edit": "Editar película",
+      "addActor": "Agregar un actor",
+      "removeActor": "Quitar un actor",
+      "notImplemented": "{{action}}: \"{{title}}\" (no implementado)."
+    },
+    "table": {
+      "title": "Título",
+      "genre": "Género",
+      "actors": "Actores",
+      "actions": "Acciones",
+      "noMovies": "No se encontraron películas."
+    },
+    "modal": {
+      "newMovie": "Nueva película",
+      "title": "Título",
+      "genre": "Género",
+      "cancel": "Cancelar",
+      "create": "Crear"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "app": {
+    "name": "ClearMechanics"
+  },
+  "nav": {
+    "mainItems": "Main items",
+    "movies": "Movies",
+    "actors": "Actors",
+    "signOut": "Sign out",
+    "language": "Language",
+    "english": "English",
+    "spanish": "Spanish"
+  },
+  "login": {
+    "notice": "It was a fake login page, only for exercise porpouses.",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in"
+  },
+  "actors": {
+    "notice": "It was a mocked page, only for exercise porpouses."
+  },
+  "movies": {
+    "title": "Movies",
+    "create": "Create",
+    "filters": {
+      "title": "Title",
+      "genre": "Genre",
+      "actorName": "Actor name",
+      "filter": "Filter",
+      "clear": "Clear"
+    },
+    "toast": {
+      "created": "Movie created successfully."
+    },
+    "actions": {
+      "delete": "Delete film",
+      "edit": "Edit film",
+      "addActor": "Add an actor",
+      "removeActor": "Remove an actor",
+      "notImplemented": "{{action}}: \"{{title}}\" (not implemented)."
+    },
+    "table": {
+      "title": "Title",
+      "genre": "Genre",
+      "actors": "Actors",
+      "actions": "Actions",
+      "noMovies": "No movies found."
+    },
+    "modal": {
+      "newMovie": "New movie",
+      "title": "Title",
+      "genre": "Genre",
+      "cancel": "Cancel",
+      "create": "Create"
+    }
+  }
+}
