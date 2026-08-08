@@ -1,27 +1,24 @@
-import { useEffect, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ChangeEvent, SubmitEvent } from 'react';
 import Alert from '@mui/material/Alert';
-import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
 import Snackbar from '@mui/material/Snackbar';
 import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { fetchMovies } from '../../store/movies/moviesSlice';
-import { MovieGenre } from '../../shared/types/movie';
 import type { MovieGenre as MovieGenreType } from '../../shared/types/movie';
 import type { MovieAction } from './components/MovieTable';
 import { MovieTable } from './components/MovieTable';
+import { MovieFilters } from './components/MovieFilters';
 import { CreateMovieModal } from './components/CreateMovieModal';
 import { PageHeader } from '../../components/PageHeader';
-
-const GENRE_OPTIONS = Object.values(MovieGenre);
+import { getActionLabels } from './constants';
 
 export function MoviesPage() {
   const { t } = useTranslation();
@@ -50,55 +47,70 @@ export function MoviesPage() {
     }
   }, [createStatus, t]);
 
-  const closeToast = () => setToast((prev) => ({ ...prev, open: false }));
+  const closeToast = useCallback(() => setToast((prev) => ({ ...prev, open: false })), []);
 
-  const ACTION_LABELS: Record<MovieAction, string> = {
-    delete: t('movies.actions.delete'),
-    edit: t('movies.actions.edit'),
-    'add-actor': t('movies.actions.addActor'),
-    'remove-actor': t('movies.actions.removeActor'),
-  };
+  const ACTION_LABELS = useMemo(() => getActionLabels(t), [t]);
 
-  const handleTableAction: (action: MovieAction, movie: { title: string }) => void = (
-    action,
-    movie,
-  ) => {
-    setToast({
-      open: true,
-      message: t('movies.actions.notImplemented', {
-        action: ACTION_LABELS[action],
-        title: movie.title,
-      }),
-      severity: 'warning',
-    });
-  };
+  const handleTableAction = useCallback(
+    (action: MovieAction, movie: { title: string }) => {
+      setToast({
+        open: true,
+        message: t('movies.actions.notImplemented', {
+          action: ACTION_LABELS[action],
+          title: movie.title,
+        }),
+        severity: 'warning',
+      });
+    },
+    [ACTION_LABELS, t],
+  );
 
-  const currentFilters = {
-    title: title || undefined,
-    genre: genre ?? undefined,
-    actorName: actorName || undefined,
-  };
+  const currentFilters = useMemo(
+    () => ({
+      title: title || undefined,
+      genre: genre ?? undefined,
+      actorName: actorName || undefined,
+    }),
+    [title, genre, actorName],
+  );
 
-  const handleFilter = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    dispatch(fetchMovies({ ...currentFilters, page: 1, size }));
-  };
+  const handleFilter = useCallback(
+    (event: SubmitEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      dispatch(fetchMovies({ ...currentFilters, page: 1, size }));
+    },
+    [dispatch, currentFilters, size],
+  );
 
-  const handleClear = () => {
+  const handleClear = useCallback(() => {
     setTitle('');
     setGenre(null);
     setActorName('');
     dispatch(fetchMovies({ page: 1, size }));
-  };
+  }, [dispatch, size]);
 
-  const handlePageChange = (_event: unknown, newPage: number) => {
-    dispatch(fetchMovies({ ...currentFilters, page: newPage + 1, size }));
-  };
+  const handlePageChange = useCallback(
+    (_event: unknown, newPage: number) => {
+      dispatch(fetchMovies({ ...currentFilters, page: newPage + 1, size }));
+    },
+    [dispatch, currentFilters, size],
+  );
 
-  const handleSizeChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const newSize = parseInt(event.target.value, 10);
-    dispatch(fetchMovies({ ...currentFilters, page: 1, size: newSize }));
-  };
+  const handleSizeChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const newSize = Number.parseInt(event.target.value, 10);
+      dispatch(fetchMovies({ ...currentFilters, page: 1, size: newSize }));
+    },
+    [dispatch, currentFilters],
+  );
+
+  const handleRefresh = useCallback(
+    () => dispatch(fetchMovies({ ...currentFilters, page, size })),
+    [dispatch, currentFilters, page, size],
+  );
+
+  const openCreateModal = useCallback(() => setIsCreateOpen(true), []);
+  const closeCreateModal = useCallback(() => setIsCreateOpen(false), []);
 
   return (
     <Stack spacing={2}>
@@ -106,61 +118,26 @@ export function MoviesPage() {
         title={t('movies.title')}
         actions={
           <>
-            <IconButton
-              aria-label="refresh"
-              onClick={() => dispatch(fetchMovies({ ...currentFilters, page, size }))}
-            >
+            <IconButton aria-label="refresh" onClick={handleRefresh}>
               <RefreshIcon />
             </IconButton>
-            <Button
-              variant="contained"
-              startIcon={<AddIcon />}
-              onClick={() => setIsCreateOpen(true)}
-            >
+            <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateModal}>
               {t('movies.create')}
             </Button>
           </>
         }
       />
 
-      <Box component="form" onSubmit={handleFilter} sx={{pb: 3}}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={2}
-          sx={{ alignItems: { sm: 'center' }}}
-        >
-          <TextField
-            label={t('movies.filters.title')}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            size="small"
-            sx={{ minWidth: 200 }}
-          />
-          <Autocomplete
-            options={GENRE_OPTIONS}
-            value={genre}
-            onChange={(_event, value) => setGenre(value)}
-            renderInput={(params) => <TextField {...params} label={t('movies.filters.genre')} />}
-            size="small"
-            sx={{ minWidth: 200 }}
-          />
-          <TextField
-            label={t('movies.filters.actorName')}
-            value={actorName}
-            onChange={(event) => setActorName(event.target.value)}
-            size="small"
-            sx={{ minWidth: 200 }}
-          />
-          <Stack direction="row" spacing={1}>
-            <Button type="submit" variant="contained">
-              {t('movies.filters.filter')}
-            </Button>
-            <Button type="button" onClick={handleClear}>
-              {t('movies.filters.clear')}
-            </Button>
-          </Stack>
-        </Stack>
-      </Box>
+      <MovieFilters
+        title={title}
+        onTitleChange={setTitle}
+        genre={genre}
+        onGenreChange={setGenre}
+        actorName={actorName}
+        onActorNameChange={setActorName}
+        onFilter={handleFilter}
+        onClear={handleClear}
+      />
 
       {status === 'loading' && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
@@ -182,7 +159,7 @@ export function MoviesPage() {
         />
       )}
 
-      <CreateMovieModal open={isCreateOpen} onClose={() => setIsCreateOpen(false)} />
+      <CreateMovieModal open={isCreateOpen} onClose={closeCreateModal} />
 
       <Snackbar
         open={toast.open}
