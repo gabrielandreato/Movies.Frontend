@@ -1,7 +1,7 @@
 import type { LoginRequest, LoginResponse } from '../shared/types/auth';
 
 const VALID_EMAIL = 'admin@admin.com';
-const VALID_PASSWORD = '1234';
+const VALID_PASSWORD = 'admin@1234';
 const FAKE_TOKEN = 'fake-jwt-token';
 const FAKE_LATENCY_MS = 500;
 
