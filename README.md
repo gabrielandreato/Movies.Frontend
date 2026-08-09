@@ -1,5 +1,7 @@
 # ClearMechanics Frontend
 
+> This project was coded by hand. AI was used only to help with code review, answer doubts, and create documentation.
+
 ## Project structure
 
 ```
