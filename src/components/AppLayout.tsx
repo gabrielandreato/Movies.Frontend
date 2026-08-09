@@ -6,7 +6,6 @@ import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import LocalMoviesOutlinedIcon from '@mui/icons-material/LocalMoviesOutlined';
 import TheaterComedyOutlinedIcon from '@mui/icons-material/TheaterComedyOutlined';
@@ -17,6 +16,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { logout } from '../store/auth/authSlice';
+import { LanguageMenu } from './LanguageMenu';
 
 const DRAWER_WIDTH = 300;
 
@@ -28,7 +28,7 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
   const dispatch = useAppDispatch();
   const token = useAppSelector((state) => state.auth.token);
   const location = useLocation();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false);
 
   const NAV_ITEMS = [
@@ -120,33 +120,7 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
               </ListItemIcon>
               <ListItemText primary={t('nav.language')} />
             </ListItemButton>
-            {isLanguageMenuOpen && (
-              <Paper
-                elevation={3}
-                sx={{
-                  position: 'absolute',
-                  left: '100%',
-                  bottom: 0,
-                  minWidth: 160,
-                  zIndex: 10,
-                }}
-              >
-                <List sx={{ py: 0.5 }}>
-                  <ListItemButton
-                    selected={i18n.language === 'en'}
-                    onClick={() => i18n.changeLanguage('en')}
-                  >
-                    <ListItemText primary={t('nav.english')} />
-                  </ListItemButton>
-                  <ListItemButton
-                    selected={i18n.language === 'es'}
-                    onClick={() => i18n.changeLanguage('es')}
-                  >
-                    <ListItemText primary={t('nav.spanish')} />
-                  </ListItemButton>
-                </List>
-              </Paper>
-            )}
+            {isLanguageMenuOpen && <LanguageMenu />}
           </Box>
           <ListItemButton sx={{ borderRadius: 1 }} onClick={() => dispatch(logout())}>
             <ListItemIcon sx={{ minWidth: 36 }}>
